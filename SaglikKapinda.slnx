@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="SaglikKapinda.Business/SaglikKapinda.Business.csproj" />
+  <Project Path="SaglikKapinda.Data/SaglikKapinda.Data.csproj" />
+  <Project Path="SaglikKapinda.Deneme/SaglikKapinda.Deneme.csproj" />
+  <Project Path="SaglikKapinda.Entities/SaglikKapinda.Entities.csproj" />
+  <Project Path="SaglikKapinda.UI/SaglikKapinda.UI.csproj" />
+</Solution>
