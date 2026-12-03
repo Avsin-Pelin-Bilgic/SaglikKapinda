@@ -4,7 +4,7 @@ using SaglikKapinda.Entities;
 
 namespace SaglikKapinda.Business.Services;
 
-/// <summary>Geliştirme/demo için her role bir test hesabı oluşturur (yoksa). Tüm hesapların şifresi: Demo123!</summary>
+/// <summary>Geliştirme/demo için test hesapları ve örnek ilaç/stok verisi oluşturur (yoksa). Tüm hesapların şifresi: Demo123!</summary>
 public class DemoVeriYukleyici
 {
     public const string DemoSifre = "Demo123!";
@@ -13,6 +13,12 @@ public class DemoVeriYukleyici
     public DemoVeriYukleyici(SaglikKapindaDbContext db) => _db = db;
 
     public async Task YukleAsync()
+    {
+        await KullanicilariYukleAsync();
+        await IlacVeStokYukleAsync();
+    }
+
+    private async Task KullanicilariYukleAsync()
     {
         var eklenecek = new List<Kullanici>();
 
@@ -43,5 +49,49 @@ public class DemoVeriYukleyici
             _db.Kullanicilar.AddRange(eklenecek);
             await _db.SaveChangesAsync();
         }
+    }
+
+    private async Task IlacVeStokYukleAsync()
+    {
+        const string ornekBarkod = "8690000000100";
+        if (await _db.Ilaclar.AnyAsync(i => i.Barkod == ornekBarkod))
+            return;
+
+        // Başlangıç verisiyle (HasData) eklenen kayıtlardan sonra kimlik sayacını (sequence) düzelt
+        await _db.Database.ExecuteSqlRawAsync(
+            "SELECT setval(pg_get_serial_sequence('ilaclar', 'Id'), COALESCE((SELECT MAX(\"Id\") FROM ilaclar), 1))");
+
+        var ilaclar = new (string Ad, string Barkod, decimal Fiyat, decimal Sgk, bool Recete)[]
+        {
+            ("İbuprofen 400 mg",      "8690000000100",  38.50m, 0.80m, false),
+            ("Amoksisilin 500 mg",    "8690000000117",  72.00m, 0.80m, true),
+            ("Omeprazol 20 mg",       "8690000000124",  95.00m, 0.80m, true),
+            ("Metformin 1000 mg",     "8690000000131",  64.00m, 0.80m, true),
+            ("Atorvastatin 20 mg",    "8690000000148", 142.00m, 0.80m, true),
+            ("Setirizin 10 mg",       "8690000000155",  54.00m, 0.00m, false),
+            ("Aspirin 100 mg",        "8690000000162",  49.00m, 0.00m, false),
+            ("Salbutamol inhaler",    "8690000000179", 110.00m, 0.80m, true),
+            ("Levotiroksin 100 mcg",  "8690000000186",  58.00m, 0.80m, true),
+            ("Pantoprazol 40 mg",     "8690000000193", 120.00m, 0.80m, true),
+        };
+
+        var yeni = ilaclar.Select(i => new Ilac
+        {
+            Ad = i.Ad, Barkod = i.Barkod, ListeFiyati = i.Fiyat,
+            SgkKarsilamaOrani = i.Sgk, ReceteGerektirir = i.Recete
+        }).ToList();
+        _db.Ilaclar.AddRange(yeni);
+        await _db.SaveChangesAsync();
+
+        // Papatya (1): bazıları kritik seviyede  |  Gül (2): farklı bir stok dağılımı
+        int[] papatya = { 50, 4, 22, 8, 30, 15 };
+        for (int i = 0; i < papatya.Length; i++)
+            _db.EczaneStoklari.Add(new EczaneStok { EczaneId = 1, IlacId = yeni[i].Id, Adet = papatya[i], KritikSeviye = 10 });
+
+        int[] gul = { 40, 3, 18, 25 };
+        for (int i = 0; i < gul.Length; i++)
+            _db.EczaneStoklari.Add(new EczaneStok { EczaneId = 2, IlacId = yeni[i + 4].Id, Adet = gul[i], KritikSeviye = 10 });
+
+        await _db.SaveChangesAsync();
     }
 }

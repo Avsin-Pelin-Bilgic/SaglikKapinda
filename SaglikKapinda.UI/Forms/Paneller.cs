@@ -2,7 +2,7 @@ using SaglikKapinda.Entities;
 
 namespace SaglikKapinda.UI.Forms;
 
-// Çok biçimlilik: her rol aynı tabanı kullanır, kendi başlığını bildirir.
+// Çok biçimlilik: her rol aynı tabanı kullanır, kendi başlığını ve ana ekranını bildirir.
 
 public class VatandasPanelFormu : PanelFormuTabani
 {
@@ -13,8 +13,12 @@ public class VatandasPanelFormu : PanelFormuTabani
 public class EczanePanelFormu : PanelFormuTabani
 {
     public EczanePanelFormu(Kullanici kullanici) : base(kullanici) { }
+
     protected override string PanelAdi =>
         Kullanici is Eczaci { Eczane: not null } e ? $"Eczane Paneli · {e.Eczane.Ad}" : "Eczane Paneli";
+
+    protected override Control? IcerikOlustur() =>
+        Kullanici is Eczaci e ? new StokYonetimiKontrolu(e.EczaneId, e.Eczane?.Ad ?? "Eczane") : null;
 }
 
 public class KuryePanelFormu : PanelFormuTabani

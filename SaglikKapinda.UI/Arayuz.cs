@@ -11,6 +11,8 @@ public static class Renkler
     public static readonly Color AcikGri = Color.FromArgb(244, 247, 252);
     public static readonly Color Gri = Color.FromArgb(100, 116, 139);
     public static readonly Color Kirmizi = Color.FromArgb(220, 38, 38);
+    public static readonly Color Yesil = Color.FromArgb(22, 163, 74);
+    public static readonly Color Turuncu = Color.FromArgb(234, 138, 14);
 }
 
 public static class Arayuz
@@ -25,14 +27,14 @@ public static class Arayuz
         return etiket;
     }
 
-    public static SimpleButton AnaButon(string metin, Point konum, Size boyut)
+    public static SimpleButton AnaButon(string metin, Point konum, Size boyut, Color? arka = null)
     {
         var buton = new SimpleButton { Text = metin, Location = konum, Size = boyut };
         buton.LookAndFeel.UseDefaultLookAndFeel = false;
         buton.LookAndFeel.Style = LookAndFeelStyle.Flat;
-        buton.Appearance.BackColor = Renkler.Mavi;
+        buton.Appearance.BackColor = arka ?? Renkler.Mavi;
         buton.Appearance.ForeColor = Color.White;
-        buton.Appearance.Font = new Font("Segoe UI", 11, FontStyle.Bold);
+        buton.Appearance.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
         buton.Appearance.Options.UseBackColor = true;
         buton.Appearance.Options.UseForeColor = true;
         buton.Appearance.Options.UseFont = true;
