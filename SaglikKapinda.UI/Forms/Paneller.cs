@@ -8,6 +8,7 @@ public class VatandasPanelFormu : PanelFormuTabani
 {
     public VatandasPanelFormu(Kullanici kullanici) : base(kullanici) { }
     protected override string PanelAdi => "Vatandaş Paneli";
+    protected override Control? IcerikOlustur() => new VatandasSiparisKontrolu(Kullanici.Id);
 }
 
 public class EczanePanelFormu : PanelFormuTabani

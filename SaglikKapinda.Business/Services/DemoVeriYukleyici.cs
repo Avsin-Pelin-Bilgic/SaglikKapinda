@@ -4,7 +4,7 @@ using SaglikKapinda.Entities;
 
 namespace SaglikKapinda.Business.Services;
 
-/// <summary>Geliştirme/demo için test hesapları ve örnek ilaç/stok verisi oluşturur (yoksa). Tüm hesapların şifresi: Demo123!</summary>
+/// <summary>Geliştirme/demo için test hesapları, örnek ilaç/stok ve reçete oluşturur (yoksa). Tüm hesapların şifresi: Demo123!</summary>
 public class DemoVeriYukleyici
 {
     public const string DemoSifre = "Demo123!";
@@ -16,6 +16,7 @@ public class DemoVeriYukleyici
     {
         await KullanicilariYukleAsync();
         await IlacVeStokYukleAsync();
+        await ReceteYukleAsync();
     }
 
     private async Task KullanicilariYukleAsync()
@@ -92,6 +93,26 @@ public class DemoVeriYukleyici
         for (int i = 0; i < gul.Length; i++)
             _db.EczaneStoklari.Add(new EczaneStok { EczaneId = 2, IlacId = yeni[i + 4].Id, Adet = gul[i], KritikSeviye = 10 });
 
+        await _db.SaveChangesAsync();
+    }
+
+    /// <summary>Demo vatandaşa örnek bir reçete (RCT-1001) tanımlar: 2 Amoksisilin + 1 Omeprazol.</summary>
+    private async Task ReceteYukleAsync()
+    {
+        const string receteNo = "RCT-1001";
+        if (await _db.Receteler.AnyAsync(r => r.ReceteNo == receteNo))
+            return;
+
+        var vatandas = await _db.Vatandaslar.FirstOrDefaultAsync(v => v.Eposta == "vatandas@saglikkapinda.local");
+        var amoksisilin = await _db.Ilaclar.FirstOrDefaultAsync(i => i.Barkod == "8690000000117");
+        var omeprazol = await _db.Ilaclar.FirstOrDefaultAsync(i => i.Barkod == "8690000000124");
+        if (vatandas == null || amoksisilin == null || omeprazol == null)
+            return;
+
+        var recete = new Recete { ReceteNo = receteNo, VatandasId = vatandas.Id };
+        recete.Ilaclar.Add(new ReceteIlac { IlacId = amoksisilin.Id, Adet = 2 });
+        recete.Ilaclar.Add(new ReceteIlac { IlacId = omeprazol.Id, Adet = 1 });
+        _db.Receteler.Add(recete);
         await _db.SaveChangesAsync();
     }
 }
