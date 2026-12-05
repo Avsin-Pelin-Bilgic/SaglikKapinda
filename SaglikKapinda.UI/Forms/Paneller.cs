@@ -19,13 +19,14 @@ public class EczanePanelFormu : PanelFormuTabani
         Kullanici is Eczaci { Eczane: not null } e ? $"Eczane Paneli · {e.Eczane.Ad}" : "Eczane Paneli";
 
     protected override Control? IcerikOlustur() =>
-        Kullanici is Eczaci e ? new StokYonetimiKontrolu(e.EczaneId, e.Eczane?.Ad ?? "Eczane") : null;
+        Kullanici is Eczaci e ? new EczaneAnaKontrolu(e.EczaneId, e.Eczane?.Ad ?? "Eczane") : null;
 }
 
 public class KuryePanelFormu : PanelFormuTabani
 {
     public KuryePanelFormu(Kullanici kullanici) : base(kullanici) { }
     protected override string PanelAdi => "Kurye Paneli";
+    protected override Control? IcerikOlustur() => new KuryeTeslimatKontrolu(Kullanici.Id);
 }
 
 public class YoneticiPanelFormu : PanelFormuTabani
