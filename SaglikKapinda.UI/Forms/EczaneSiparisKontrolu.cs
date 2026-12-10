@@ -5,10 +5,12 @@ using DevExpress.XtraGrid.Views.Grid;
 using SaglikKapinda.Business;
 using SaglikKapinda.Business.Models;
 using SaglikKapinda.Business.Services;
+using SaglikKapinda.Entities;
+using SaglikKapinda.UI.Tasarim;
 
 namespace SaglikKapinda.UI.Forms;
 
-/// <summary>Eczane paneli: gelen siparişler, hazırlama, kuryeye verme, iptal. Her 15 sn'de otomatik yenilenir.</summary>
+/// <summary>Eczane paneli: özet kartları + gelen siparişler. Her 15 sn'de otomatik yenilenir.</summary>
 public class EczaneSiparisKontrolu : XtraUserControl
 {
     private readonly int _eczaneId;
@@ -16,20 +18,35 @@ public class EczaneSiparisKontrolu : XtraUserControl
     private readonly GridView _view;
     private readonly BindingList<EczaneSiparisSatiri> _veri = new();
     private readonly System.Windows.Forms.Timer _zamanlayici = new() { Interval = 15000 };
-    private readonly LabelControl _lblOzet;
+    private readonly StatKarti _kartBugun = new("Bugünkü Sipariş", Simgeler.Sepet, Renkler.Mavi);
+    private readonly StatKarti _kartCiro = new("Günlük Ciro", Simgeler.Para, Renkler.Yesil);
+    private readonly StatKarti _kartBekleyen = new("Bekleyen Sipariş", Simgeler.Saat, Renkler.Turuncu);
+    private readonly StatKarti _kartStok = new("Stok Uyarıları", Simgeler.Uyari, Renkler.Kirmizi);
     private bool _yenileniyor;
 
     public EczaneSiparisKontrolu(int eczaneId)
     {
         _eczaneId = eczaneId;
         BackColor = Renkler.AcikGri;
-        Padding = new Padding(28, 22, 28, 22);
+        Padding = new Padding(28, 24, 28, 22);
 
-        var ust = new Panel { Dock = DockStyle.Top, Height = 84, BackColor = Renkler.AcikGri };
-        ust.Controls.Add(Arayuz.Etiket("Gelen Siparişler", 20, true, Renkler.Lacivert, new Point(0, 0)));
-        _lblOzet = Arayuz.Etiket("", 11, false, Renkler.Gri, new Point(2, 42));
-        ust.Controls.Add(_lblOzet);
+        // ---- Özet kartları ----
+        var kartSatiri = new TableLayoutPanel
+        {
+            Dock = DockStyle.Top, Height = 104, ColumnCount = 4, RowCount = 1, BackColor = Renkler.AcikGri
+        };
+        for (int i = 0; i < 4; i++) kartSatiri.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        kartSatiri.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var kartlar = new[] { _kartBugun, _kartCiro, _kartBekleyen, _kartStok };
+        for (int i = 0; i < kartlar.Length; i++)
+        {
+            kartlar[i].Dock = DockStyle.Fill;
+            kartlar[i].Margin = new Padding(0, 0, i < kartlar.Length - 1 ? 16 : 0, 0);
+            kartSatiri.Controls.Add(kartlar[i], i, 0);
+        }
+        var bosluk = new Panel { Dock = DockStyle.Top, Height = 20, BackColor = Renkler.AcikGri };
 
+        // ---- Araç çubuğu ----
         var arac = new Panel { Dock = DockStyle.Top, Height = 56, BackColor = Renkler.AcikGri };
         var btnHazirla = Arayuz.AnaButon("Hazırlamaya Başla", new Point(0, 8), new Size(190, 40));
         btnHazirla.Click += async (_, _) => await IslemYapAsync((s, id) => s.HazirlamayaBaslaAsync(_eczaneId, id));
@@ -43,6 +60,7 @@ public class EczaneSiparisKontrolu : XtraUserControl
         btnYenile.Click += async (_, _) => await YenileAsync(false);
         arac.Controls.AddRange(new Control[] { btnHazirla, btnKurye, btnIptal, btnYenile });
 
+        // ---- Tablo ----
         _view = GridYardimcisi.Kur(_grid, _veri);
         GridYardimcisi.Kolon(_view, "SiparisNo", "Sipariş No", 0, 150);
         GridYardimcisi.Kolon(_view, "Zaman", "Zaman", 1, 120, "dd.MM HH:mm", DevExpress.Utils.FormatType.DateTime);
@@ -65,7 +83,8 @@ public class EczaneSiparisKontrolu : XtraUserControl
 
         Controls.Add(_grid);
         Controls.Add(arac);
-        Controls.Add(ust);
+        Controls.Add(bosluk);
+        Controls.Add(kartSatiri);
     }
 
     protected override async void OnLoad(EventArgs e)
@@ -92,6 +111,7 @@ public class EczaneSiparisKontrolu : XtraUserControl
 
             using var db = VeritabaniFabrikasi.Olustur();
             var liste = await new SiparisYonetimServisi(db, new HaversineMesafeHesaplayici()).EczaneSiparisleriAsync(_eczaneId);
+            var stok = await new StokServisi(db).ListeleAsync(_eczaneId);
 
             _veri.Clear();
             foreach (var s in liste) _veri.Add(s);
@@ -102,10 +122,7 @@ public class EczaneSiparisKontrolu : XtraUserControl
                 if (satir != GridControl.InvalidRowHandle) _view.FocusedRowHandle = satir;
             }
 
-            int yeni = liste.Count(s => s.DurumKodu == SaglikKapinda.Entities.SiparisDurumu.Alindi);
-            int hazirlaniyor = liste.Count(s => s.DurumKodu == SaglikKapinda.Entities.SiparisDurumu.Hazirlaniyor);
-            int yolda = liste.Count(s => s.DurumKodu == SaglikKapinda.Entities.SiparisDurumu.Yolda);
-            _lblOzet.Text = $"{yeni} yeni  ·  {hazirlaniyor} hazırlanıyor  ·  {yolda} yolda";
+            KartlariGuncelle(liste, stok.Count(s => s.KritikMi));
         }
         catch (Exception ex)
         {
@@ -115,6 +132,26 @@ public class EczaneSiparisKontrolu : XtraUserControl
         {
             _yenileniyor = false;
         }
+    }
+
+    private void KartlariGuncelle(List<EczaneSiparisSatiri> liste, int kritikStok)
+    {
+        var bugun = liste.Where(s => s.Zaman.Date == DateTime.Today && s.DurumKodu != SiparisDurumu.Iptal).ToList();
+        int yeni = liste.Count(s => s.DurumKodu == SiparisDurumu.Alindi);
+        int hazirlaniyor = liste.Count(s => s.DurumKodu == SiparisDurumu.Hazirlaniyor);
+
+        _kartBugun.Deger = bugun.Count.ToString();
+        _kartBugun.Alt = $"{bugun.Count(s => s.DurumKodu == SiparisDurumu.TeslimEdildi)} teslim edildi";
+
+        _kartCiro.Deger = $"{bugun.Sum(s => s.Tutar):N0} TL";
+        _kartCiro.Alt = "iptal edilenler hariç";
+
+        _kartBekleyen.Deger = (yeni + hazirlaniyor).ToString();
+        _kartBekleyen.Alt = $"{yeni} yeni · {hazirlaniyor} hazırlanıyor";
+
+        _kartStok.Deger = kritikStok.ToString();
+        _kartStok.Alt = kritikStok > 0 ? "kritik seviyede ilaç" : "stoklar yeterli";
+        _kartStok.AltRenk = kritikStok > 0 ? Renkler.Kirmizi : Renkler.Yesil;
     }
 
     private async Task IslemYapAsync(Func<SiparisYonetimServisi, int, Task> islem, string? onayMetni = null)

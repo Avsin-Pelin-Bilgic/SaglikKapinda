@@ -17,11 +17,25 @@ public static class GridYardimcisi
         grid.ViewCollection.Add(view);
         grid.DataSource = kaynak;
         grid.Dock = DockStyle.Fill;
+
         view.OptionsView.ShowGroupPanel = false;
         view.OptionsView.ColumnAutoWidth = true;
         view.OptionsBehavior.Editable = false;
         view.OptionsFind.AlwaysVisible = true;
-        view.RowHeight = 34;
+
+        // Modern, sade görünüm
+        view.OptionsView.ShowIndicator = false;
+        view.OptionsView.ShowVerticalLines = DefaultBoolean.False;
+        view.OptionsView.ShowHorizontalLines = DefaultBoolean.True;
+        view.OptionsSelection.EnableAppearanceFocusedCell = false;
+        view.RowHeight = 42;
+        view.ColumnPanelRowHeight = 40;
+        view.Appearance.HeaderPanel.Font = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+        view.Appearance.HeaderPanel.ForeColor = Renkler.Gri;
+        view.Appearance.HeaderPanel.Options.UseFont = true;
+        view.Appearance.HeaderPanel.Options.UseForeColor = true;
+        view.Appearance.Row.Font = new Font("Segoe UI", 10f);
+        view.Appearance.Row.Options.UseFont = true;
         return view;
     }
 
