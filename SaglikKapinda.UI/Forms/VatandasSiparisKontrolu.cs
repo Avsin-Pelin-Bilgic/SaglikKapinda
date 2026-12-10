@@ -126,6 +126,9 @@ public class VatandasSiparisKontrolu : XtraUserControl
         var btnRecete = Arayuz.AnaButon("Reçeteyi Yükle", new Point(290, 22), new Size(170, 32));
         btnRecete.Click += async (_, _) => await ReceteYukleAsync();
         sagUst.Controls.Add(btnRecete);
+        var btnFoto = Arayuz.AnaButon("Fotoğraftan Oku", new Point(290, 56), new Size(170, 28), Renkler.Gri);
+        btnFoto.Click += async (_, _) => await FotografdanOkuAsync();
+        sagUst.Controls.Add(btnFoto);
         _lblReceteDurum = Arayuz.Etiket("", 9, false, Renkler.Yesil, new Point(0, 56));
         sagUst.Controls.Add(_lblReceteDurum);
 
@@ -338,6 +341,84 @@ public class VatandasSiparisKontrolu : XtraUserControl
         _lblReceteDurum.Text = "";
         _hesapSayisi++;
         OzetiSifirla(null);
+    }
+
+    private static void Gunluk(string mesaj)
+    {
+        try
+        {
+            var yol = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "saglikkapinda-log.txt");
+            File.AppendAllText(yol, $"{DateTime.Now:HH:mm:ss} {mesaj}{Environment.NewLine}");
+        }
+        catch { }
+    }
+
+    private async Task FotografdanOkuAsync()
+    {
+        Gunluk("Fotoğraf okuma başladı, dosya penceresi açılıyor");
+        using var dialog = new OpenFileDialog
+        {
+            Filter = "Görüntü dosyaları|*.jpg;*.jpeg;*.png",
+            Title = "Reçete fotoğrafını seçin"
+        };
+        if (dialog.ShowDialog(FindForm()) != DialogResult.OK)
+        {
+            Gunluk("Dosya seçilmedi, iptal");
+            return;
+        }
+        Gunluk("Dosya seçildi: " + dialog.FileName);
+
+        try
+        {
+            var bytes = await File.ReadAllBytesAsync(dialog.FileName);
+            var mime = Path.GetExtension(dialog.FileName).Equals(".png", StringComparison.OrdinalIgnoreCase)
+                ? "image/png" : "image/jpeg";
+
+            using var db = VeritabaniFabrikasi.Olustur();
+            Cursor = Cursors.WaitCursor;
+            _lblReceteDurum.Appearance.ForeColor = Renkler.Gri;
+            _lblReceteDurum.Text = "Fotoğraf okunuyor, lütfen bekleyin...";
+            Gunluk("Gemini çağrısı başlıyor, dosya boyutu: " + bytes.Length);
+            var okunan = await new FotografOkumaServisi(db).OkuAsync(bytes, mime);
+            Gunluk($"Gemini yanıtı alındı, satır sayısı: {okunan.Count}");
+
+            var eslesen = okunan.Where(o => o.Eslesen != null).ToList();
+            if (eslesen.Count == 0)
+            {
+                Uyari("Fotoğrafta katalogdaki ilaçlardan hiçbiri bulunamadı.");
+                return;
+            }
+
+            _sepet.Clear();
+            foreach (var o in eslesen)
+            {
+                var k = o.Eslesen!;
+                _sepet.Add(new SepetSatiri { IlacId = k.IlacId, IlacAdi = k.Ad, BirimFiyat = k.Fiyat, Adet = o.Adet });
+            }
+
+            _receteId = null;
+            int eksik = okunan.Count - eslesen.Count;
+            _lblReceteDurum.Appearance.ForeColor = Renkler.Yesil;
+            _lblReceteDurum.Text = $"Fotoğraftan {eslesen.Count} ilaç okundu" +
+                (eksik > 0 ? $", {eksik} ilaç eşleşmedi" : "") +
+                ". Reçeteli ilaçlar için reçete numarasını girip Reçeteyi Yükle'ye basın.";
+            _sepetView.RefreshData();
+            Cursor = Cursors.Default;
+            Gunluk("Sepet dolduruldu, eşleşen: " + eslesen.Count);
+            await HesaplaAsync();
+        }
+        catch (IsKuraliException ex)
+        {
+            Cursor = Cursors.Default;
+            Gunluk("Kural hatası: " + ex.Message);
+            Uyari(ex.Message);
+        }
+        catch (Exception ex)
+        {
+            Cursor = Cursors.Default;
+            Gunluk("HATA: " + ex);
+            Uyari("Fotoğraf okunamadı.\n\n" + ex.Message);
+        }
     }
 
     private async Task ReceteYukleAsync()
