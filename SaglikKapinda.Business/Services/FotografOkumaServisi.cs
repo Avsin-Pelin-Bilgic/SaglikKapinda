@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using SaglikKapinda.Business.Models;
@@ -6,10 +6,10 @@ using SaglikKapinda.Data;
 
 namespace SaglikKapinda.Business.Services;
 
-/// <summary>Gemini API ayarları. Anahtar koda yazılmaz; ortam değişkeninden ya da .env dosyasından okunur.</summary>
+/// <summary>Gemini API ayarlarÄ±. Anahtar koda yazÄ±lmaz; ortam deÄŸiÅŸkeninden ya da .env dosyasÄ±ndan okunur.</summary>
 public static class GeminiAyarlari
 {
-    public const string Model = "gemini-2.5-flash";
+    public const string Model = "gemini-3.6-flash";
     private const string AnahtarAdi = "GEMINI_API_KEY";
 
     public static string ApiAnahtari()
@@ -36,14 +36,14 @@ public static class GeminiAyarlari
             }
         }
 
-        throw new IsKuraliException("Gemini anahtarı bulunamadı. .env dosyasına GEMINI_API_KEY satırını ekleyin.");
+        throw new IsKuraliException("Gemini anahtarÄ± bulunamadÄ±. .env dosyasÄ±na GEMINI_API_KEY satÄ±rÄ±nÄ± ekleyin.");
     }
 }
 
-/// <summary>Yapay zekanın okuduğu bir ilaç satırı ve katalogdaki eşleşmesi (varsa).</summary>
+/// <summary>Yapay zekanÄ±n okuduÄŸu bir ilaÃ§ satÄ±rÄ± ve katalogdaki eÅŸleÅŸmesi (varsa).</summary>
 public record OkunanIlacSatiri(string OkunanAd, int Adet, KatalogSatiri? Eslesen);
 
-/// <summary>Reçete fotoğrafını Gemini'ye gönderir, ilaç adı ve adetlerini okur, kataloğla eşleştirir.</summary>
+/// <summary>ReÃ§ete fotoÄŸrafÄ±nÄ± Gemini'ye gÃ¶nderir, ilaÃ§ adÄ± ve adetlerini okur, kataloÄŸla eÅŸleÅŸtirir.</summary>
 public class FotografOkumaServisi
 {
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(90) };
@@ -55,9 +55,9 @@ public class FotografOkumaServisi
     {
         var url = $"https://generativelanguage.googleapis.com/v1beta/models/{GeminiAyarlari.Model}:generateContent";
         const string prompt =
-            "Bu bir reçete görüntüsü. İçindeki ilaç adlarını ve adetlerini oku. " +
-            "Sadece şu JSON biçiminde yanıt ver, başka hiçbir metin yazma: " +
-            "[{\"ad\":\"ilaç adı\",\"adet\":2}]. Okunamayan satırları atla.";
+            "Bu bir reÃ§ete gÃ¶rÃ¼ntÃ¼sÃ¼. Ä°Ã§indeki ilaÃ§ adlarÄ±nÄ± ve adetlerini oku. " +
+            "Sadece ÅŸu JSON biÃ§iminde yanÄ±t ver, baÅŸka hiÃ§bir metin yazma: " +
+            "[{\"ad\":\"ilaÃ§ adÄ±\",\"adet\":2}]. Okunamayan satÄ±rlarÄ± atla.";
 
         var govde = new
         {
@@ -83,7 +83,7 @@ public class FotografOkumaServisi
         using var yanit = await Http.SendAsync(istek);
         var icerik = await yanit.Content.ReadAsStringAsync();
         if (!yanit.IsSuccessStatusCode)
-            throw new IsKuraliException($"Yapay zeka servisi yanıt vermedi (HTTP {(int)yanit.StatusCode}).");
+            throw new IsKuraliException($"Yapay zeka servisi yanÄ±t vermedi (HTTP {(int)yanit.StatusCode}).");
 
         string metin;
         try
@@ -95,7 +95,7 @@ public class FotografOkumaServisi
         }
         catch (Exception)
         {
-            throw new IsKuraliException("Yapay zeka yanıtı çözümlenemedi.");
+            throw new IsKuraliException("Yapay zeka yanÄ±tÄ± Ã§Ã¶zÃ¼mlenemedi.");
         }
 
         metin = metin.Replace("```json", "").Replace("```", "").Trim();
@@ -108,7 +108,7 @@ public class FotografOkumaServisi
         }
         catch (JsonException)
         {
-            throw new IsKuraliException("Reçete okunamadı. Daha net bir fotoğraf deneyin.");
+            throw new IsKuraliException("ReÃ§ete okunamadÄ±. Daha net bir fotoÄŸraf deneyin.");
         }
 
         var katalog = await _db.Ilaclar.AsNoTracking()
