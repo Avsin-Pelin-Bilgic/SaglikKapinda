@@ -120,6 +120,9 @@ public abstract class PanelFormuTabani : XtraForm
         Controls.Add(yan);
 
         if (_tanimlar.Count > 0) SayfaGoster(0);
+
+        // Sağ altta sohbet asistanı (tüm rol panellerinde ortak)
+        AsistanBalonu.Ekle(this, PanelAdi);
     }
 
     private void SayfaGoster(int sira)
