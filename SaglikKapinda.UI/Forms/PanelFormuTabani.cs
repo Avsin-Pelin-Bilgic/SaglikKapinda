@@ -36,14 +36,17 @@ public abstract class PanelFormuTabani : XtraForm
         Text = $"SağlıkKapında - {PanelAdi}";
         _tanimlar = Sayfalar();
 
-        // ---------- Sol menü ----------
-        var yan = new Panel { Dock = DockStyle.Left, Width = 250, BackColor = Renkler.Lacivert };
+        // ---------- Sol menü (beyaz) ----------
+        var yan = new Panel { Dock = DockStyle.Left, Width = 250, BackColor = Color.White };
 
-        var logo = new Panel { Dock = DockStyle.Top, Height = 112, BackColor = Renkler.Lacivert };
-        logo.Controls.Add(Arayuz.Etiket("SağlıkKapında", 17, true, Color.White, new Point(26, 30)));
-        logo.Controls.Add(Arayuz.Etiket("Her zaman, her yerde sağlık", 9, false, Color.FromArgb(191, 210, 245), new Point(28, 66)));
+        var sinir = new Panel { Dock = DockStyle.Right, Width = 1, BackColor = Color.FromArgb(0xE1, 0xE8, 0xE9) };
+        yan.Controls.Add(sinir);
 
-        var menuAlani = new Panel { Dock = DockStyle.Fill, BackColor = Renkler.Lacivert };
+        var logo = new Panel { Dock = DockStyle.Top, Height = 112, BackColor = Color.White };
+        logo.Controls.Add(Arayuz.Etiket("SağlıkKapında", 17, true, Renkler.Lacivert, new Point(26, 30)));
+        logo.Controls.Add(Arayuz.Etiket("Her zaman, her yerde sağlık", 9, false, Renkler.Gri, new Point(28, 66)));
+
+        var menuAlani = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
         for (int i = 0; i < _tanimlar.Count; i++)
         {
             int sira = i;
@@ -52,7 +55,7 @@ public abstract class PanelFormuTabani : XtraForm
                 Ikon = _tanimlar[i].Ikon,
                 Metin = _tanimlar[i].Metin,
                 Location = new Point(0, 8 + i * 52),
-                Size = new Size(250, 48),
+                Size = new Size(249, 48),
                 Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
             };
             ogesi.Click += (_, _) => SayfaGoster(sira);
@@ -109,7 +112,7 @@ public abstract class PanelFormuTabani : XtraForm
         ustCubuk.Resize += (_, _) => Konumla();
         Konumla();
 
-        var ayirac = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Color.FromArgb(226, 232, 240) };
+        var ayirac = new Panel { Dock = DockStyle.Bottom, Height = 1, BackColor = Color.FromArgb(0xE2, 0xE8, 0xF0) };
         ustCubuk.Controls.Add(ayirac);
 
         var sag = new Panel { Dock = DockStyle.Fill, BackColor = Renkler.AcikGri };
