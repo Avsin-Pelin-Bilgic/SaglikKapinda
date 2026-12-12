@@ -60,7 +60,7 @@ public class GirisForm : XtraForm
         sag.Controls.Add(_btnGiris);
 
 #if DEBUG
-        sag.Controls.Add(Arayuz.Etiket("Demo: vatandas@saglikkapinda.local  /  Demo123!", 9, false, Renkler.Gri, new Point(70, 490)));
+        sag.Controls.Add(Arayuz.Etiket("Demo: vatandas@saglikkapinda.local  /  demo123", 9, false, Renkler.Gri, new Point(70, 490)));
 #endif
 
         Controls.Add(sag);

@@ -4,10 +4,10 @@ using SaglikKapinda.Entities;
 
 namespace SaglikKapinda.Business.Services;
 
-/// <summary>Geliştirme/demo için test hesapları, örnek ilaç/stok ve reçete oluşturur (yoksa). Tüm hesapların şifresi: Demo123!</summary>
+/// <summary>Geliştirme/demo için test hesapları, örnek ilaç/stok ve reçete oluşturur (yoksa). Tüm hesapların şifresi: demo123</summary>
 public class DemoVeriYukleyici
 {
-    public const string DemoSifre = "Demo123!";
+    public const string DemoSifre = "demo123";
     private readonly SaglikKapindaDbContext _db;
 
     public DemoVeriYukleyici(SaglikKapindaDbContext db) => _db = db;
