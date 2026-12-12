@@ -1,4 +1,4 @@
-using DevExpress.XtraEditors;
+﻿using DevExpress.XtraEditors;
 using SaglikKapinda.Entities;
 using SaglikKapinda.UI.Tasarim;
 
@@ -8,7 +8,7 @@ namespace SaglikKapinda.UI.Forms;
 public record SayfaTanimi(string Metin, string Ikon, Func<Control> Olustur);
 
 /// <summary>
-/// Tüm rol panellerinin ortak kabuğu (kalıtım): sol lacivert menü, üst başlık çubuğu ve içerik alanı.
+/// Tüm rol panellerinin ortak kabuğu (kalıtım): sol menü, üst başlık çubuğu ve içerik alanı.
 /// Alt sınıflar yalnızca hangi sayfaları göstereceğini bildirir.
 /// </summary>
 public abstract class PanelFormuTabani : XtraForm
