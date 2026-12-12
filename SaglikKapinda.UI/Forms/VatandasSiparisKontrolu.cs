@@ -100,6 +100,7 @@ public class VatandasSiparisKontrolu : XtraUserControl
         Genislik(_katalogView, "SgkOrani", 110);
         Genislik(_katalogView, "ReceteGerekir", 110);
         _katalogView.OptionsFind.AlwaysVisible = true;
+        _katalogView.OptionsFind.FindNullPrompt = "İlaç adı ara...";
         _katalogView.OptionsBehavior.Editable = false;
         _katalogView.DoubleClick += async (_, _) =>
         {
@@ -222,6 +223,7 @@ public class VatandasSiparisKontrolu : XtraUserControl
         Kolon(_siparisView, "Tutar", "Ödenen (TL)", false, 4, "N2");
         _siparisView.OptionsBehavior.Editable = false;
         _siparisView.OptionsFind.AlwaysVisible = true;
+        _siparisView.OptionsFind.FindNullPrompt = "Sipariş ara...";
         _sayfaListe.Controls.Add(_siparisGrid);
     }
 
