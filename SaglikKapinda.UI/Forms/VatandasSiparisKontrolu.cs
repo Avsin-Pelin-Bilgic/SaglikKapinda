@@ -88,11 +88,17 @@ public class VatandasSiparisKontrolu : XtraUserControl
         // ----- Sol: ilaç kataloğu -----
         var sol = new Panel { Dock = DockStyle.Fill, BackColor = Renkler.AcikGri };
         _katalogView = GridKur(_katalogGrid, _katalog);
+        AlanlariEkle(_katalogView, "IlacId", "Ad", "Fiyat", "SgkOrani", "ReceteGerekir");
         Kolon(_katalogView, "Ad", "İlaç", false, 0);
         Kolon(_katalogView, "Fiyat", "Fiyat (TL)", false, 1, "N2");
         Kolon(_katalogView, "SgkOrani", "SGK Oranı", false, 2, "P0");
         Kolon(_katalogView, "ReceteGerekir", "Reçeteli", false, 3);
         Gizle(_katalogView, "IlacId");
+        _katalogView.OptionsView.ColumnAutoWidth = false;
+        Genislik(_katalogView, "Ad", 250);
+        Genislik(_katalogView, "Fiyat", 120);
+        Genislik(_katalogView, "SgkOrani", 110);
+        Genislik(_katalogView, "ReceteGerekir", 110);
         _katalogView.OptionsFind.AlwaysVisible = true;
         _katalogView.OptionsBehavior.Editable = false;
         _katalogView.DoubleClick += async (_, _) =>
@@ -152,11 +158,17 @@ public class VatandasSiparisKontrolu : XtraUserControl
         sepetBaslik.Controls.AddRange(new Control[] { btnCikar, btnTemizle });
 
         _sepetView = GridKur(_sepetGrid, _sepet);
+        AlanlariEkle(_sepetView, "IlacId", "IlacAdi", "BirimFiyat", "Adet", "Tutar");
         Kolon(_sepetView, "IlacAdi", "İlaç", false, 0);
         Kolon(_sepetView, "BirimFiyat", "Birim (TL)", false, 1, "N2");
         Kolon(_sepetView, "Adet", "Adet", true, 2);
         Kolon(_sepetView, "Tutar", "Tutar (TL)", false, 3, "N2");
         Gizle(_sepetView, "IlacId");
+        _sepetView.OptionsView.ColumnAutoWidth = false;
+        Genislik(_sepetView, "IlacAdi", 170);
+        Genislik(_sepetView, "BirimFiyat", 110);
+        Genislik(_sepetView, "Adet", 70);
+        Genislik(_sepetView, "Tutar", 110);
         _sepetView.OptionsBehavior.Editable = true;
         _sepetView.ValidateRow += (_, e) =>
         {
@@ -202,6 +214,7 @@ public class VatandasSiparisKontrolu : XtraUserControl
     private void KurListeSayfasi()
     {
         _siparisView = GridKur(_siparisGrid, _siparisler);
+        AlanlariEkle(_siparisView, "SiparisNo", "Tarih", "Eczane", "Durum", "Tutar");
         Kolon(_siparisView, "SiparisNo", "Sipariş No", false, 0);
         Kolon(_siparisView, "Tarih", "Tarih", false, 1, "dd.MM.yyyy HH:mm", FormatType.DateTime);
         Kolon(_siparisView, "Eczane", "Eczane", false, 2);
@@ -252,10 +265,23 @@ public class VatandasSiparisKontrolu : XtraUserControl
         }
     }
 
+    /// <summary>Grid boş veriyle kurulduğunda DevExpress kolon üretemez; kolonları açıkça ekler.</summary>
+    private static void AlanlariEkle(GridView view, params string[] alanlar)
+    {
+        foreach (var alan in alanlar)
+            if (view.Columns.ColumnByFieldName(alan) == null) view.Columns.AddField(alan);
+    }
+
     private static void Gizle(GridView view, string alan)
     {
         var kolon = view.Columns.ColumnByFieldName(alan);
         if (kolon != null) kolon.Visible = false;
+    }
+
+    private static void Genislik(GridView view, string alan, int piksel)
+    {
+        var kolon = view.Columns.ColumnByFieldName(alan);
+        if (kolon != null) kolon.Width = piksel;
     }
 
     private void SayfaGoster(bool siparis)
