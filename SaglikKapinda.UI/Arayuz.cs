@@ -1,18 +1,19 @@
-using DevExpress.LookAndFeel;
+﻿using DevExpress.LookAndFeel;
 using DevExpress.XtraEditors;
 
 namespace SaglikKapinda.UI;
 
-/// <summary>Ortak renkler ve küçük arayüz yardımcıları.</summary>
+/// <summary>Ortak renkler (onaylanan tasarım paleti) ve küçük arayüz yardımcıları.</summary>
 public static class Renkler
 {
-    public static readonly Color Lacivert = Color.FromArgb(21, 52, 110);
-    public static readonly Color Mavi = Color.FromArgb(37, 99, 235);
-    public static readonly Color AcikGri = Color.FromArgb(244, 247, 252);
-    public static readonly Color Gri = Color.FromArgb(100, 116, 139);
-    public static readonly Color Kirmizi = Color.FromArgb(220, 38, 38);
-    public static readonly Color Yesil = Color.FromArgb(22, 163, 74);
-    public static readonly Color Turuncu = Color.FromArgb(234, 138, 14);
+    public static readonly Color Lacivert = Color.FromArgb(0x30, 0x3D, 0x68); // ana renk
+    public static readonly Color Mavi = Color.FromArgb(0x65, 0x77, 0xA8);     // ikincil
+    public static readonly Color Vurgu = Color.FromArgb(0xD6, 0x8B, 0x68);    // aktif sekme çizgisi
+    public static readonly Color AcikGri = Color.FromArgb(0xF1, 0xF2, 0xF8);  // arka plan
+    public static readonly Color Gri = Color.FromArgb(0x71, 0x80, 0x87);      // yardımcı metin
+    public static readonly Color Kirmizi = Color.FromArgb(0xC6, 0x5C, 0x67);  // hata
+    public static readonly Color Yesil = Color.FromArgb(0x34, 0x86, 0x6E);    // başarı
+    public static readonly Color Turuncu = Color.FromArgb(0xD6, 0x9A, 0x3A);  // uyarı
 }
 
 public static class Arayuz
@@ -32,7 +33,7 @@ public static class Arayuz
         var buton = new SimpleButton { Text = metin, Location = konum, Size = boyut };
         buton.LookAndFeel.UseDefaultLookAndFeel = false;
         buton.LookAndFeel.Style = LookAndFeelStyle.Flat;
-        buton.Appearance.BackColor = arka ?? Renkler.Mavi;
+        buton.Appearance.BackColor = arka ?? Renkler.Lacivert;
         buton.Appearance.ForeColor = Color.White;
         buton.Appearance.Font = new Font("Segoe UI", 10.5f, FontStyle.Bold);
         buton.Appearance.Options.UseBackColor = true;
