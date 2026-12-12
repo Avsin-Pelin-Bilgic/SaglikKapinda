@@ -54,6 +54,44 @@ namespace SaglikKapinda.Data.Migrations
                     b.ToTable("adresler", (string)null);
                 });
 
+            modelBuilder.Entity("SaglikKapinda.Entities.DavetKodu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("EczaneId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Kod")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<bool>("Kullanildi")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("OlusturanYoneticiId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("OlusturmaZamani")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Rol")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EczaneId");
+
+                    b.HasIndex("Kod")
+                        .IsUnique();
+
+                    b.ToTable("davet_kodlari", (string)null);
+                });
+
             modelBuilder.Entity("SaglikKapinda.Entities.Eczane", b =>
                 {
                     b.Property<int>("Id")
@@ -468,6 +506,9 @@ namespace SaglikKapinda.Data.Migrations
                 {
                     b.HasBaseType("SaglikKapinda.Entities.Kullanici");
 
+                    b.Property<bool>("SgkVar")
+                        .HasColumnType("boolean");
+
                     b.HasDiscriminator().HasValue("Vatandas");
                 });
 
@@ -487,6 +528,16 @@ namespace SaglikKapinda.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Vatandas");
+                });
+
+            modelBuilder.Entity("SaglikKapinda.Entities.DavetKodu", b =>
+                {
+                    b.HasOne("SaglikKapinda.Entities.Eczane", "Eczane")
+                        .WithMany()
+                        .HasForeignKey("EczaneId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Eczane");
                 });
 
             modelBuilder.Entity("SaglikKapinda.Entities.EczaneStok", b =>

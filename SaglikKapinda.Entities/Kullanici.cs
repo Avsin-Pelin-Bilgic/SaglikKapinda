@@ -40,7 +40,7 @@ public abstract class Kullanici
         }
     }
 
-    /// <summary>Parola ASLA düz metin saklanmaz; hash tutulur.</summary>
+    /// <summary>Parola asla düz metin saklanmaz; hash tutulur.</summary>
     public string SifreHash { get; set; } = "";
     public string? Telefon { get; set; }
     public bool Aktif { get; set; } = true;
@@ -55,6 +55,8 @@ public abstract class Kullanici
 public class Vatandas : Kullanici
 {
     public override Rol Rol => Rol.Vatandas;
+    /// <summary>Kişi SGK kapsamında mı? İlaç indirimi bu bilgiye göre uygulanır.</summary>
+    public bool SgkVar { get; set; }
     public List<Adres> Adresler { get; set; } = new();
     public List<Recete> Receteler { get; set; } = new();
     public List<Siparis> Siparisler { get; set; } = new();

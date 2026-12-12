@@ -20,6 +20,7 @@ public class SaglikKapindaDbContext : DbContext
     public DbSet<ReceteIlac> ReceteIlaclari => Set<ReceteIlac>();
     public DbSet<Siparis> Siparisler => Set<Siparis>();
     public DbSet<SiparisKalemi> SiparisKalemleri => Set<SiparisKalemi>();
+    public DbSet<DavetKodu> DavetKodlari => Set<DavetKodu>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -96,6 +97,13 @@ public class SaglikKapindaDbContext : DbContext
             e.ToTable("siparis_kalemleri");
             e.Property(x => x.BirimFiyat).HasPrecision(18, 2);
             e.Property(x => x.SgkOrani).HasPrecision(4, 2);
+        });
+
+        b.Entity<DavetKodu>(e =>
+        {
+            e.ToTable("davet_kodlari");
+            e.HasIndex(x => x.Kod).IsUnique();
+            e.Property(x => x.Kod).HasMaxLength(20).IsRequired();
         });
 
         // Başlangıç verisi (test için): 2 eczane, 3 ilaç, stok

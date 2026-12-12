@@ -59,8 +59,12 @@ public class GirisForm : XtraForm
         _btnGiris.Click += GirisYap;
         sag.Controls.Add(_btnGiris);
 
+        var kayitDugme = Arayuz.AnaButon("Hesabınız yok mu? Kayıt Ol", new Point(70, 466), new Size(380, 36), Renkler.Mavi);
+        kayitDugme.Click += KayitAc;
+        sag.Controls.Add(kayitDugme);
+
 #if DEBUG
-        sag.Controls.Add(Arayuz.Etiket("Demo: vatandas@saglikkapinda.local  /  demo123", 9, false, Renkler.Gri, new Point(70, 490)));
+        sag.Controls.Add(Arayuz.Etiket("Demo: vatandas@saglikkapinda.local  /  demo123", 9, false, Renkler.Gri, new Point(70, 510)));
 #endif
 
         Controls.Add(sag);
@@ -68,8 +72,22 @@ public class GirisForm : XtraForm
         AcceptButton = _btnGiris; // Enter tuşu ile giriş
     }
 
+    private void KayitAc(object? sender, EventArgs e)
+    {
+        using var form = new KayitForm();
+        if (form.ShowDialog(this) == DialogResult.OK)
+        {
+            _txtEposta.Text = form.KayitliEposta;
+            _txtSifre.Text = "";
+            _lblHata.Appearance.ForeColor = Renkler.Yesil;
+            _lblHata.Text = "Kaydınız oluşturuldu. Şifrenizle giriş yapabilirsiniz.";
+            _txtSifre.Focus();
+        }
+    }
+
     private async void GirisYap(object? sender, EventArgs e)
     {
+        _lblHata.Appearance.ForeColor = Renkler.Kirmizi;
         _lblHata.Text = "";
         _btnGiris.Enabled = false;
         try

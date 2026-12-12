@@ -55,6 +55,7 @@ public class YoneticiPanelFormu : PanelFormuTabani
     protected override IReadOnlyList<SayfaTanimi> Sayfalar() => new[]
     {
         new SayfaTanimi("Genel Bakış", Simgeler.Grafik, () => new YoneticiGenelBakisKontrolu()),
-        new SayfaTanimi("Kullanıcılar", Simgeler.Kullanicilar, () => new KullaniciYonetimKontrolu(Kullanici.Id))
+        new SayfaTanimi("Kullanıcılar", Simgeler.Kullanicilar, () => new KullaniciYonetimKontrolu(Kullanici.Id)),
+        new SayfaTanimi("Hesap Davetleri", Simgeler.Belge, () => new DavetYonetimKontrolu(Kullanici.Id))
     };
 }
