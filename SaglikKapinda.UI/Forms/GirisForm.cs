@@ -19,7 +19,6 @@ public class GirisForm : XtraForm
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
 
-        // ---- Sol marka paneli ----
         var sol = new Panel { Dock = DockStyle.Left, Width = 380, BackColor = Renkler.Lacivert };
         sol.Controls.Add(Arayuz.Etiket("SağlıkKapında", 26, true, Color.White, new Point(40, 170)));
         sol.Controls.Add(Arayuz.Etiket("Her zaman, her yerde sağlık", 12, false, Color.FromArgb(191, 210, 245), new Point(42, 220)));
@@ -27,7 +26,6 @@ public class GirisForm : XtraForm
         sol.Controls.Add(Arayuz.Etiket("•  Reçeteniz kapınıza gelsin", 10.5f, false, Color.White, new Point(42, 332)));
         sol.Controls.Add(Arayuz.Etiket("•  SGK desteği otomatik düşülür", 10.5f, false, Color.White, new Point(42, 364)));
 
-        // ---- Sağ giriş paneli ----
         var sag = new Panel { Dock = DockStyle.Fill, BackColor = Color.White };
         sag.Controls.Add(Arayuz.Etiket("Giriş Yap", 22, true, Renkler.Lacivert, new Point(70, 110)));
         sag.Controls.Add(Arayuz.Etiket("Hesabınızla devam edin", 11, false, Renkler.Gri, new Point(72, 158)));
@@ -69,7 +67,7 @@ public class GirisForm : XtraForm
 
         Controls.Add(sag);
         Controls.Add(sol);
-        AcceptButton = _btnGiris; // Enter tuşu ile giriş
+        AcceptButton = _btnGiris;
     }
 
     private void KayitAc(object? sender, EventArgs e)
@@ -103,7 +101,7 @@ public class GirisForm : XtraForm
             _txtSifre.SelectAll();
             _txtSifre.Focus();
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             _lblHata.Text = "Sunucuya bağlanılamadı. Veritabanı çalışıyor mu?";
         }
