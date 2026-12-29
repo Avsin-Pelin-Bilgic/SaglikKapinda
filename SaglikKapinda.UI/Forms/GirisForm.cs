@@ -6,6 +6,16 @@ namespace SaglikKapinda.UI.Forms;
 
 public class GirisForm : XtraForm
 {
+    // Sunum modunda (SAGLIKKAPINDA_DEMO=1) e-posta tam eşleşince şifre otomatik dolar.
+    private static readonly string[] DemoEpostalar =
+    {
+        "vatandas@saglikkapinda.local",
+        "papatya@saglikkapinda.local",
+        "kurye@saglikkapinda.local",
+        "yonetici@saglikkapinda.local"
+    };
+
+    private readonly bool _demoModu;
     private readonly TextEdit _txtEposta = new();
     private readonly TextEdit _txtSifre = new();
     private readonly SimpleButton _btnGiris;
@@ -13,8 +23,10 @@ public class GirisForm : XtraForm
 
     public GirisForm()
     {
+        _demoModu = Environment.GetEnvironmentVariable("SAGLIKKAPINDA_DEMO") == "1";
+
         Text = "SağlıkKapında - Giriş";
-        ClientSize = new Size(900, 560);
+        ClientSize = new Size(900, 580);
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedSingle;
         MaximizeBox = false;
@@ -37,6 +49,7 @@ public class GirisForm : XtraForm
         _txtEposta.Properties.NullValuePromptShowForEmptyValue = true;
         _txtEposta.Properties.Appearance.Font = new Font("Segoe UI", 11);
         _txtEposta.Properties.Appearance.Options.UseFont = true;
+        if (_demoModu) _txtEposta.EditValueChanged += (_, _) => DemoSifreDoldur();
         sag.Controls.Add(_txtEposta);
 
         sag.Controls.Add(Arayuz.Etiket("Şifre", 10, true, Renkler.Lacivert, new Point(70, 290)));
@@ -61,13 +74,45 @@ public class GirisForm : XtraForm
         kayitDugme.Click += KayitAc;
         sag.Controls.Add(kayitDugme);
 
+        if (_demoModu)
+        {
+            sag.Controls.Add(Arayuz.Etiket("Sunum hesapları (tek tık):", 9, true, Renkler.Gri, new Point(70, 508)));
+            DemoDugmesi(sag, "Vatandaş", DemoEpostalar[0], 70);
+            DemoDugmesi(sag, "Eczacı", DemoEpostalar[1], 166);
+            DemoDugmesi(sag, "Kurye", DemoEpostalar[2], 262);
+            DemoDugmesi(sag, "Yönetici", DemoEpostalar[3], 358);
+        }
+
 #if DEBUG
-        sag.Controls.Add(Arayuz.Etiket("Demo: vatandas@saglikkapinda.local  /  demo123", 9, false, Renkler.Gri, new Point(70, 510)));
+        sag.Controls.Add(Arayuz.Etiket("Demo: vatandas@saglikkapinda.local  /  demo123", 9, false, Renkler.Gri, new Point(70, 548)));
 #endif
 
         Controls.Add(sag);
         Controls.Add(sol);
         AcceptButton = _btnGiris;
+    }
+
+    /// <summary>Sunum modunda bir demo düğmesi: e-postayı ve şifreyi doldurur.</summary>
+    private void DemoDugmesi(Panel sag, string metin, string eposta, int x)
+    {
+        var dugme = Arayuz.AnaButon(metin, new Point(x, 528), new Size(90, 36), Renkler.Gri);
+        dugme.Click += (_, _) =>
+        {
+            _txtEposta.Text = eposta;
+            _txtSifre.Text = "demo123";
+            _lblHata.Text = "";
+        };
+        sag.Controls.Add(dugme);
+    }
+
+    /// <summary>E-posta tam bir demo adresiyle eşleşince şifreyi doldurur (yalnızca sunum modunda).</summary>
+    private void DemoSifreDoldur()
+    {
+        var eposta = (_txtEposta.Text ?? "").Trim().ToLowerInvariant();
+        if (Array.IndexOf(DemoEpostalar, eposta) < 0) return;
+        if (_txtSifre.Text == "demo123") return;
+        _txtSifre.Text = "demo123";
+        _lblHata.Text = "";
     }
 
     private void KayitAc(object? sender, EventArgs e)
@@ -101,7 +146,7 @@ public class GirisForm : XtraForm
             _txtSifre.SelectAll();
             _txtSifre.Focus();
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             _lblHata.Text = "Sunucuya bağlanılamadı. Veritabanı çalışıyor mu?";
         }
